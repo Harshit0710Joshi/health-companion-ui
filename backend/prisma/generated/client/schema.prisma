@@ -1,0 +1,72 @@
+generator client {
+  provider   = "prisma-client-js"
+  output     = "./generated/client"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  password     String
+  appointments Appointment[]
+  records      Record[]
+  vitals       Vital?
+  chatMessages ChatMessage[]
+  createdAt    DateTime      @default(now())
+}
+
+model Doctor {
+  id             Int           @id @default(autoincrement())
+  name           String
+  specialization String
+  rating         Float
+  experience     String
+  fee            String
+  initials       String
+  color          String
+  appointments   Appointment[]
+}
+
+model Appointment {
+  id       Int    @id @default(autoincrement())
+  date     String
+  time     String
+  userId   Int
+  user     User   @relation(fields: [userId], references: [id])
+  doctorId Int
+  doctor   Doctor @relation(fields: [doctorId], references: [id])
+}
+
+model Record {
+  id          Int    @id @default(autoincrement())
+  title       String
+  description String
+  date        String
+  type        String
+  userId      Int
+  user        User   @relation(fields: [userId], references: [id])
+}
+
+model Vital {
+  id            Int    @id @default(autoincrement())
+  heartRate     String
+  bloodPressure String
+  sugarLevel    String
+  medications   String
+  userId        Int    @unique
+  user          User   @relation(fields: [userId], references: [id])
+}
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  role      String // "user" or "ai"
+  text      String
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
